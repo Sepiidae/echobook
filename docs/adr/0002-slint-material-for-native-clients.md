@@ -1,6 +1,6 @@
 # 2. Slint with the Material style for desktop and mobile
 
-Date: 2027-01-01 · Status: proposed (confirm after the mobile spike)
+Date: 2027-01-01 · Status: superseded by [ADR 0006](0006-egui-for-native-clients.md)
 
 ## Context
 The native clients must be Rust, use Material Design, and run on Windows, macOS, Linux, Android and

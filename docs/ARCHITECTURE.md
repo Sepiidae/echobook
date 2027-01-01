@@ -266,13 +266,14 @@ crates/
   echobook-player   audio: symphonia decode, cpal output, chapters, speed (time-stretch), sleep timer
   echobook-reader   EPUB/CBZ parsing and pagination, Readium-style locators; PDF via pdfium-render
 apps/
-  desktop           Slint UI (Material style), Windows/macOS/Linux, Velopack updates
-  mobile            Slint UI (Material style), Android (android-activity) and iOS
+  echobook-ui       egui screens and the Material 3 theme, shared by both apps
+  desktop           eframe shell, Windows/macOS/Linux, Velopack updates
+  mobile            eframe shell, Android (NativeActivity) and iOS
 ```
 
-- **UI: [Slint](https://slint.dev)** with its built-in **Material** style. It is native, needs no
-  WebView, and one UI codebase runs on desktop and mobile. Slint is used under its Royalty-free
-  licence. Our code stays MIT, but the apps must show Slint attribution (see ADR 0002).
+- **UI: [egui](https://github.com/emilk/egui)/eframe** (MIT/Apache-2.0) with our own **Material 3**
+  theme in `echobook-ui`. It is native, needs no WebView, and one UI codebase runs on desktop and
+  mobile (see ADR 0006, which replaced Slint for licensing reasons).
 - **Read-only.** Browse, search, read, listen. The only things they write are progress, bookmarks
   and device registration.
 - **Other servers:** the apps can also connect, read-only, to other open-source library servers
@@ -392,8 +393,8 @@ for home users. Docker and Helm keep them separate.
 | M13 | Public-domain catalogs | server, web | Gutenberg, Standard Ebooks, Feedbooks, ManyBooks, LibriVox; Discover page (#18) |
 | M14 | Other servers in the apps | clients | LibrarySource; OPDS, then Audiobookshelf, Kavita, Komga, Calibre, Jellyfin (#19) |
 
-**Spike first (before M6):** Slint on Android and iOS with background audio playback, and EPUB
-rendering quality in Slint. If the EPUB renderer isn't good enough, the fallback is a minimal
+**Spike first (before M6):** egui on Android and iOS (an iOS winit shell) with background audio
+playback, and EPUB rendering quality in egui. If the EPUB renderer isn't good enough, the fallback is a minimal
 system WebView used only for the reader view (ADR needed).
 
 ## 9. Decisions (2027-01-01)
