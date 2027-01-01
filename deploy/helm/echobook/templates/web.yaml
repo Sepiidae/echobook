@@ -14,12 +14,16 @@ spec:
       labels: {{- include "echobook.labels" . | nindent 8 }}
         app.kubernetes.io/component: web
     spec:
+      # Service-link env vars (ECHOBOOK_WEB_PORT=tcp://...) collide with our settings.
+      enableServiceLinks: false
       securityContext: { runAsNonRoot: true, runAsUser: 10001 }
       containers:
         - name: web
           image: {{ include "echobook.webImage" . }}
           imagePullPolicy: {{ .Values.web.image.pullPolicy }}
           env:
+            - name: ECHOBOOK_WEB_PORT
+              value: {{ .Values.web.port | quote }}
             - name: ECHOBOOK_WEB_API_URL
               value: http://{{ $fn }}-server:{{ .Values.server.port }}
             - name: ECHOBOOK_WEB_STORAGE_SECRET
