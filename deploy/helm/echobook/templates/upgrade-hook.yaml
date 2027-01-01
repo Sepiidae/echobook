@@ -18,6 +18,8 @@ spec:
   template:
     spec:
       restartPolicy: Never
+      # Service-link env vars (ECHOBOOK_WEB_PORT=tcp://...) collide with our settings.
+      enableServiceLinks: false
       securityContext: { runAsNonRoot: true, runAsUser: 10001, fsGroup: 10001 }
       containers:
         - name: migrate

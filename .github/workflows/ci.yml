@@ -23,6 +23,10 @@ jobs:
           helm template t deploy/helm/echobook --set server.replicas=3 --set database.url=postgresql+asyncpg://e@db/e > /dev/null
           helm template t deploy/helm/echobook -f deploy/environments/homelab.yaml --set ingress.host=echobook.example.com > /dev/null
           bash -n deploy/scripts/deploy.sh
+          # Every pod must opt out of service links (they collide with ECHOBOOK_* settings).
+          out=$(helm template t deploy/helm/echobook --set ingress.enabled=true)
+          pods=$(grep -c "^      containers:" <<<"$out"); off=$(grep -c "enableServiceLinks: false" <<<"$out")
+          [ "$pods" = "$off" ] || { echo "::error::$pods pod specs but $off with enableServiceLinks: false"; exit 1; }
           if helm template t deploy/helm/echobook --set server.replicas=2 >/dev/null 2>&1; then
             echo "::error::chart must refuse multiple replicas on SQLite"; exit 1
           fi

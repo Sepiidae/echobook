@@ -38,12 +38,14 @@ spec:
       labels: {{- include "echobook.labels" . | nindent 8 }}
         app.kubernetes.io/component: server
     spec:
+      # Service-link env vars (ECHOBOOK_WEB_PORT=tcp://...) collide with our settings.
+      enableServiceLinks: false
       securityContext: { runAsNonRoot: true, runAsUser: 10001, fsGroup: 10001 }
       containers:
         - name: server
           image: {{ include "echobook.serverImage" . }}
           imagePullPolicy: {{ .Values.server.image.pullPolicy }}
-          args: ["serve"]
+          args: ["serve", "--port", "{{ .Values.server.port }}"]
           env: {{- include "echobook.serverEnv" . | nindent 12 }}
           ports: [{ name: http, containerPort: {{ .Values.server.port }} }]
           readinessProbe: { httpGet: { path: /healthz, port: http } }
