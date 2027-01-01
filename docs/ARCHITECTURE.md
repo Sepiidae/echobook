@@ -54,7 +54,10 @@ cover (work, source, path, width, height)
 ingest (uploader, repo, staging_path, status: uploaded|extracting|review|approved|rejected|failed,
         proposed_metadata_json, approved_metadata_json, errors)
 progress (user, work, asset, locator_json, percent, device_id, updated_at)   progress_history
-entitlement (user, token, features, expires_at)    backup_policy / backup_run    audit_log
+supporter_license (user, key_text)      sync_map (work, source, anchors)
+job (kind, owner, status, progress, eta) ── job_task        tts_provider (base_url, key_encrypted)
+generation_prefs (user)    import_source (kind: abs, url, token_encrypted, last_sync)
+backup_policy / backup_run    audit_log
 ```
 
 All primary keys are UUIDv7. Column types stay within what SQLite, PostgreSQL and MariaDB all do
@@ -96,8 +99,9 @@ so large files don't pass through the API pods. Filesystem and SFTP are streamed
 upload (resumable, tus protocol, chunked)      ──► staging area on the target repo's location
   │
   ▼ job: identify   magic bytes + extension; zip/folder of MP3s grouped as one audiobook
-  ▼ job: extract    EPUB: OPF (ebooklib/lxml)   PDF: info dict + XMP (pypdf)   MOBI/AZW3: EXTH
-  │                 CBZ/CBR: ComicInfo.xml      M4B/MP3/FLAC/OGG/Opus: tags + chapters (mutagen)
+  ▼ job: extract    EPUB: OPF (ebooklib/lxml)   PDF: info dict + XMP + outline (pypdf)
+  │                 MOBI/AZW3: EXTH   CBZ/CBR/CB7: ComicInfo.xml, page images
+  │                 M4B/MP3/FLAC/OGG/Opus: tags + chapters (mutagen)
   ▼ job: enrich     optional online lookups: Open Library, Google Books, Audnexus (ASIN),
   │                 each its own provider plugin, rate limited, admin can turn off
   ▼ job: cover      embedded cover → first image/page → online providers; keep the best by size
@@ -113,6 +117,8 @@ upload (resumable, tus protocol, chunked)      ──► staging area on the tar
   be rebuilt from them (`echobook repo rescan`). That means a repo can be moved, backed up without
   the database, or read by Calibre and Audiobookshelf.
 - Books without a series go in `{author}/{title}/`. The path template can be changed per repo.
+- **PDFs and comics (CBZ/CBR/CB7) are fully supported from M2**: metadata, covers from the first
+  page, page counts and page-based progress.
 - Duplicates are detected by sha256 and ISBN/ASIN. An audiobook and an ebook of the same work are
   linked to one `work` (the user confirms), so clients can switch between reading and listening.
 
@@ -122,7 +128,9 @@ upload (resumable, tus protocol, chunked)      ──► staging area on the tar
   "through the web client"; native clients are read-only.
 - **To TVs and devices on the local network:**
   - **DLNA/UPnP MediaServer** (SSDP + ContentDirectory) for audiobooks, browsable by
-    Author / Series / Book. It needs multicast, so it runs either in the server process (bare
+    Author / Series / Book. **Off by default, at two levels**: the admin turns it on for the
+    server (`ECHOBOOK_DLNA_ENABLED`) *and* the repo owner turns it on for each repo. A repo is
+    only visible when both are on. It needs multicast, so it runs either in the server process (bare
     metal, MSI, deb or rpm, or Docker with `network_mode: host`) or as a small
     `echobook share-agent` on the LAN that proxies to a server in Kubernetes. The desktop client
     can also serve its offline cache over DLNA.
@@ -158,12 +166,92 @@ upload (resumable, tus protocol, chunked)      ──► staging area on the tar
 - Settings come from environment variables, then `/etc/echobook/server.toml`, then the admin UI.
 - `/healthz`, `/readyz`, and Prometheus metrics at `/metrics`.
 
+### 2.8 Job queue
+
+Long-running work goes through **one shared queue**, so users can always see what's happening:
+ingest, audiobook generation, Audiobookshelf imports, backups, alignment and rescans.
+- `job` (kind, owner, status: queued | running | paused | waiting for user | done | failed |
+  cancelled, progress 0–100, ETA, message, created/started/finished) and `job_task` (a step within a
+  job: a chapter, a segment, an item). Stored in the database, so jobs survive restarts and resume
+  from their last finished task.
+- API: list, get, cancel, pause, resume, retry, reorder, plus a live **Server-Sent Events** stream
+  (`/api/v1/jobs/{id}/events` and `/api/v1/jobs/events` for everything you can see).
+- Web: a **Queue** page with live progress bars, per-task detail, logs and controls. Admins see
+  every user's jobs. Limits on concurrency per kind and per external provider.
+
+### 2.9 Read-along (page turns follow the audio)
+
+When a work has both an ebook and audio, the reader follows the narration: it turns pages and
+highlights the current sentence, and switching between reading and listening continues at the
+same place. It's built on a per-work **sync map** (ADR 0005), a sorted list of anchors
+`{audio: (asset, track, ms), text: (href + char offset | PDF/comic page)}`. Clients interpolate
+between anchors. Sources, best first:
+1. **EPUB 3 Media Overlays** (SMIL) in the book: exact.
+2. **Generated audio** (§2.10): exact, because we know which text made each segment.
+3. **Forced alignment**: speech-to-text with word timings (faster-whisper, optional, run as a
+   queue job; a GPU helps), fuzzy-aligned to the ebook text. One anchor every sentence or so.
+4. **Chapter alignment**: ebook chapters matched to audio chapters, with linear interpolation
+   inside each chapter. Coarse, but works with nothing else.
+
+PDFs get page-level anchors (from text when there is a text layer). Comics get page anchors only
+when the user places them. Sync maps are saved as a `sync.json` sidecar next to `metadata.opf`,
+and can be nudged in the web client. Read-along is free.
+
+### 2.10 Audiobook generation (text to speech)
+
+Turns a PDF, EPUB, MOBI/AZW3, DOCX, TXT or Markdown book into an audiobook.
+- **Providers:** the admin adds one or more **OpenAI-compatible speech endpoints**
+  (`POST {base_url}/v1/audio/speech`: hosted services, or self-hosted ones such as Kokoro-FastAPI,
+  OpenedAI-Speech, or a MeloTTS wrapper) with an API key (encrypted, never returned). Admins also
+  set who may generate, concurrency, and optional character quotas.
+- **User preferences** (changeable per job): provider, model, voice (with preview), speed, MP3
+  and/or M4B, bitrate, one file per chapter (preferred) or one file, what to read aloud
+  (headings, footnotes, alt text), a pronunciation dictionary, and the target repo.
+- **Pipeline** (a queue job, resumable per segment): extract the text → find chapters (TOC, nav or
+  PDF outline; otherwise headings, "Chapter N" and roman-numeral patterns, page breaks; at worst
+  ~20-minute splits at paragraph boundaries; the user can review the chapters first) → split into
+  sentence groups under the provider's limit → synthesise with retries and rate limits → assemble
+  with ffmpeg (loudness normalised) into per-chapter MP3s (ID3 tags and cover) and an M4B (chapter
+  markers, tags and cover) → link to the same `work` as the ebook and write the **sync map** from
+  the segment timings → review queue → organised like any other book.
+
+### 2.11 Importing from other library servers
+
+All imports share one **connector framework**: connect → dry-run preview → map libraries to repos
+and users → import as a queue job → re-sync later (only new or changed items). Dedupe rules,
+storage quotas and "never write to the source" are the same for every connector. Connectors:
+**Audiobookshelf** (details below), **Calibre** (content server API or a library folder's
+`metadata.db` + OPF files), **Kavita**, **BookLore**, **Komga** and **Storyteller**. Storyteller's
+aligned EPUB 3 Media Overlays become read-along sync maps (#17).
+
+Audiobookshelf:
+
+- Connect with an ABS URL and API token (read-only use, encrypted), or point at an ABS library
+  folder that EchoBook can see and read its `metadata.json` / `metadata.abs` sidecars.
+- ABS book libraries become repos. Items become works with their audio and ebook assets, metadata,
+  chapters, covers, bookmarks and (optionally) each user's progress, with ABS users matched to
+  EchoBook users by the admin. Podcast libraries are skipped for now.
+- A dry-run preview comes first. The import then runs as a queue job. Duplicates are found by
+  hash, ASIN/ISBN, then author+title. ABS metadata counts as reviewed. Running it again imports
+  only new or changed items, so both servers can run side by side during a move.
+
+### 2.12 Public-domain catalogs
+
+Users can browse and search **Project Gutenberg, Standard Ebooks, Feedbooks Public Domain,
+ManyBooks** (only if it offers an official API or feed) and **LibriVox** (audiobooks) from a
+Discover page, and add books to a repo. Downloads go through normal ingest with the metadata
+already filled in. EchoBook uses each site's official API, OPDS feed or catalog dump (never
+scraping), caches and rate-limits, honours robots.txt and terms, and keeps attribution. LibriVox
+recordings are paired with the matching Gutenberg text for read-along. The admin can turn each
+catalog off (#18).
+
 ## 3. Web client (`echobook-web`)
 
 - **Python, [NiceGUI](https://nicegui.io/)** (FastAPI + Vue/Quasar, a **Material Design**
   component set) with a Material 3 colour theme and dark mode.
 - **It's the only client that writes.** Drag-and-drop and folder upload (tus, resumable), a metadata
-  review queue (side by side: extracted value, online value, your edit; cover picker), repos,
+  review queue (side by side: extracted value, online value, your edit; cover picker), the job
+  **Queue** page, audiobook generation settings, Audiobookshelf import, sync-map adjustment, repos,
   storage locations, shares, users and groups, auth providers, backups, and the admin console. It
   can also read and play in the browser (epub.js and HTML audio).
 - It talks to the server **only through the REST API**, using a Python client generated from the
@@ -187,6 +275,11 @@ apps/
   licence. Our code stays MIT, but the apps must show Slint attribution (see ADR 0002).
 - **Read-only.** Browse, search, read, listen. The only things they write are progress, bookmarks
   and device registration.
+- **Other servers:** the apps can also connect, read-only, to other open-source library servers
+  through a `LibrarySource` trait in `echobook-core`: any **OPDS 1.2/2.0** catalog first (that
+  covers calibre-web, Calibre, Kavita, Komga, BookLore and COPS), then the native APIs of
+  Audiobookshelf, Kavita, Komga, the Calibre content server and Jellyfin. The offline cache,
+  progress queue and read-along work the same for every source (#19).
 - **Offline cache:** download a book or a whole series. Files are stored by content hash in SQLite
   (rusqlite), with a size cap, LRU eviction and pinning ("keep this series").
 - **Progress sync:** ebook positions as Readium locators (href + progression + CFI), audio as
@@ -196,29 +289,45 @@ apps/
 - Mobile must play audio in the background (Android foreground service, iOS audio session). That
   is the biggest platform risk and gets a spike early (see §8).
 
-## 5. Feature gating (donations and paid features)
+## 5. Supporter features (GitHub Sponsors licence keys)
 
-Everything is MIT licensed. Gating is a nudge toward donating, not copy protection: a fork can take
-it out, and that's accepted.
+Everything is MIT licensed. Gating is a nudge toward sponsoring, not copy protection: a fork can
+take it out, and that's accepted. Support goes through
+[GitHub Sponsors](https://github.com/sponsors/Sepiidae). See ADR 0004.
 
-- An **entitlement** is a signed token (Ed25519, with a public key built into the clients) that
-  lists features and an expiry date. It is issued by the project's donation/licence service and
-  attached to a user account through the server, so it follows the user to every device.
-- Gates exist **only in the clients**, in one place: `echobook-core::features`. The server and web
-  are never gated. Self-hosters always get the full server.
-- Suggested tiers (to decide):
+- **What's gated:** only nice-to-have, top-level client features. Free forever: browse, search,
+  stream, read (EPUB, PDF, comics), listen, progress sync, bookmarks, speed, basic sleep timer,
+  single-book offline download, **read-along**. The server and web client are never gated, so
+  self-hosters get everything they need.
 
-| Feature | Free | Supporter |
-|---|---|---|
-| Read, listen, stream, progress sync | ✓ | ✓ |
-| Offline download, single book | ✓ | ✓ |
-| Offline download, whole series / auto-download next | — | ✓ |
-| Devices signed in at once | 2 | unlimited |
-| Desktop serving its cache over DLNA | — | ✓ |
-| Themes, sleep timer extras, listening stats | — | ✓ |
+| Bit | Feature | Free | Supporter |
+|---|---|---|---|
+| 0 | Download whole series, auto-download next | — | ✓ |
+| 1 | Unlimited devices (free: 2) | — | ✓ |
+| 2 | Desktop casts its cache over DLNA | — | ✓ |
+| 3 | Themes and app icons | — | ✓ |
+| 4 | Reading and listening stats | — | ✓ |
+| 5 | Sleep timer extras (end of chapter, shake, fade) | — | ✓ |
+| 6 | Reader typography (fonts, margins, spacing) | — | ✓ |
+| 7 | Audio enhancements (boost, skip silence, EQ) | — | ✓ |
+| 8 | Android Auto and CarPlay | — | ✓ |
+| 9 | Widgets | — | ✓ |
+| 10 | Smart shelves | — | ✓ |
 
+- **Licence key:** an Ed25519 signature over *(the sponsor's normalised email, a 128-bit feature
+  mask, expiry day)*. Bit *n* of the mask turns on feature *n*, and bit numbers are permanent.
+  The email isn't stored in the key: the client checks the key against the signed-in account's
+  email, so a key only works for that account. Keys look like `EB1-XXXXXXXX-…` (base32).
+- **Issuing:** the maintainer runs `echobook-license issue --email … --all --days 400` (in
+  `echobook-clients/tools`), with the signing key kept outside any repository. Sponsors' emails
+  come from the Sponsors dashboard export, and the key goes to the sponsor by email. Automating this
+  (a Sponsors webhook → a small issuer that signs and emails) is a later option.
+- **Delivery to devices:** the user pastes the key once in the web client (Account → Supporter).
+  The server stores it on the account *without judging it*, and every client fetches it and
+  checks it locally. Guards are checked only in `echobook-core::features`
+  (`Entitlements::guard`), before a feature starts. They never interrupt reading or playback.
 - Clients show a small "Support EchoBook" link. A locked feature explains what it is and links to
-  donate. It never nags during playback.
+  GitHub Sponsors.
 
 ## 6. Packaging, installation and automatic updates
 
@@ -269,23 +378,33 @@ for home users. Docker and Helm keep them separate.
 |---|---|---|---|
 | M0 | Scaffolding | all | Repos, licences, AGENTS.md, CI green, this plan |
 | M1 | Server core | server | Users, local auth + TOTP, orgs and groups, filesystem storage, repos, SQLite and Alembic; tests on all 3 databases |
-| M2 | Ingest | server, web | Upload EPUB/M4B/MP3, extract, review in web, organize + OPF sidecar, covers |
+| M2 | Ingest | server, web | Job queue; upload EPUB/PDF/MOBI/CBZ/CBR/M4B/MP3, extract, review in web, organize + OPF sidecar, covers |
 | M3 | Auth & storage breadth | server, web | Passkeys, OIDC providers, S3/GCS/SFTP/Google Drive, quotas, admin approval, repo sharing |
 | M4 | Backups & migration | server | Scheduled selective backups to every target, restore, SQLite → PostgreSQL/MariaDB migration test in CI |
 | M5 | Packaging & updates | all | MSI, deb, rpm, pkg, Docker, Helm, latest.json, apt/dnf repos, automatic update flows |
 | M6 | Desktop client | clients | Browse, stream, EPUB reader, audio player, offline cache, progress sync, Velopack |
 | M7 | Mobile clients | clients | Android then iOS; background audio; stores |
 | M8 | Local sharing | server, clients | DLNA MediaServer, share-agent, OPDS, WebDAV |
-| M9 | Entitlements | clients, server | Signed entitlements, gates, donation link |
+| M9 | Supporter licences | clients, server, web | Real signing key, key stored on account, guards wired into features, Sponsors link |
+| M10 | Imports | server, web | Connector framework; Audiobookshelf (#15), Calibre, Kavita, BookLore, Komga, Storyteller (#17) |
+| M11 | Audiobook generation | server, web | OpenAI-compatible TTS, chapter detection, MP3 + M4B, queue (#14) |
+| M12 | Read-along | server, web, clients | Sync maps (overlays, generated, aligned, chapter), follow-along in readers (#12) |
+| M13 | Public-domain catalogs | server, web | Gutenberg, Standard Ebooks, Feedbooks, ManyBooks, LibriVox; Discover page (#18) |
+| M14 | Other servers in the apps | clients | LibrarySource; OPDS, then Audiobookshelf, Kavita, Komga, Calibre, Jellyfin (#19) |
 
 **Spike first (before M6):** Slint on Android and iOS with background audio playback, and EPUB
 rendering quality in Slint. If the EPUB renderer isn't good enough, the fallback is a minimal
 system WebView used only for the reader view (ADR needed).
 
-## 9. Open decisions
+## 9. Decisions (2027-01-01)
 
-1. Public or private repos (MIT implies public). They're created private for now.
-2. Who runs the entitlement issuer: a hosted Sepiidae service, or GitHub Sponsors webhooks only?
-3. Tiers in §5.
-4. Whether to ship DLNA in the server by default or only in the share-agent.
-5. Comics (CBZ/CBR) and PDFs: fully supported in M2, or later?
+1. Repositories are **public**.
+2. Supporter features are unlocked by **GitHub Sponsors** licence keys (§5, ADR 0004).
+3. Only nice-to-have, top-level client features are gated (§5 table).
+4. **DLNA is off by default**, per server and per repo (§2.5).
+5. **PDFs and comics are in M2**, and **read-along** ties page turns to the audio as closely as the
+   source allows (§2.9, ADR 0005).
+6. Added: **audiobook generation** with OpenAI-compatible TTS (§2.10) and **Audiobookshelf import**
+   (§2.11), both on the shared job queue (§2.8).
+7. Added: imports from **Calibre, Kavita, BookLore, Komga, Storyteller** (§2.11), **public-domain
+   catalogs** (§2.12), and the native apps connecting to **other library servers** (§4).
