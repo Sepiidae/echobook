@@ -1,7 +1,7 @@
 server:
   image:
     repository: ghcr.io/sepiidae/echobook-server
-    tag: ""          # defaults to the chart's appVersion
+    tag: "0.2.2"     # 0.2.2+ is needed for the /readyz probe; releases deploy their own tag
     pullPolicy: IfNotPresent
   # With the default SQLite database keep this at 1. Set database.url to PostgreSQL or MariaDB
   # to run more replicas.

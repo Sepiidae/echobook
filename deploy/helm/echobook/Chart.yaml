@@ -2,7 +2,7 @@ apiVersion: v2
 name: echobook
 description: EchoBook ebook and audiobook library (server + web client)
 type: application
-version: 0.1.2
+version: 0.1.3
 appVersion: "0.1.0"
 home: https://github.com/Sepiidae/echobook
 sources:
