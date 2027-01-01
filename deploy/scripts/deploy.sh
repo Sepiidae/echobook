@@ -9,6 +9,7 @@
 # Environment:
 #   KUBECONFIG    cluster credentials (GitHub: the 'home' environment's namespace-scoped deployer)
 #   DEPLOY_HOST   public hostname, e.g. echobook.example.com (kept out of the repository)
+#   CLUSTER_ISSUER  optional cert-manager ClusterIssuer name; when set, TLS is requested from it
 #   NAMESPACE     default echobook (must already exist: the deployer can't create namespaces)
 #   RELEASE       default echobook
 #   VALUES        default deploy/environments/homelab.yaml
@@ -45,15 +46,33 @@ web:
   image: { tag: "$web_tag", pullPolicy: $(pull "$web_tag") }
 ingress:
   host: "$DEPLOY_HOST"
+YAML
+if [ -n "${CLUSTER_ISSUER:-}" ]; then
+  cat >> "$overrides" <<YAML
+  annotations:
+    cert-manager.io/cluster-issuer: "$CLUSTER_ISSUER"
   tls:
     - hosts: ["$DEPLOY_HOST"]
       secretName: ${release}-tls
 YAML
+fi
+
+# A first install that failed (no revision ever deployed) can't be upgraded: remove it first.
+# Resources marked helm.sh/resource-policy: keep (data volume, secret key) survive and are adopted.
+if helm status "$release" -n "$namespace" >/dev/null 2>&1 \
+  && ! helm history "$release" -n "$namespace" -o json \
+    | python3 -c 'import json,sys; sys.exit(0 if any(r["status"] in ("deployed","superseded") for r in json.load(sys.stdin)) else 1)'; then
+  echo "release $release has never deployed successfully; uninstalling it before installing"
+  helm uninstall "$release" -n "$namespace" --wait
+fi
+
+# Helm 4 renamed --atomic to --rollback-on-failure.
+if helm upgrade --help 2>&1 | grep -q -- --rollback-on-failure; then rollback=--rollback-on-failure; else rollback=--atomic; fi
 
 echo "deploying server=$server_tag web=$web_tag to namespace $namespace"
 helm upgrade --install "$release" "$here/deploy/helm/echobook" \
   --namespace "$namespace" -f "$values" -f "$overrides" \
-  --atomic --wait --timeout 10m
+  "$rollback" --wait --timeout 10m
 kubectl -n "$namespace" rollout status deploy/"$release"-server --timeout 5m
 kubectl -n "$namespace" rollout status deploy/"$release"-web --timeout 5m
 echo "deployed server=$server_tag web=$web_tag"

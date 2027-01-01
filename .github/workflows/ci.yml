@@ -21,7 +21,9 @@ jobs:
           helm template t deploy/helm/echobook > /dev/null
           helm template t deploy/helm/echobook --set ingress.enabled=true > /dev/null
           helm template t deploy/helm/echobook --set server.replicas=3 --set database.url=postgresql+asyncpg://e@db/e > /dev/null
-          helm template t deploy/helm/echobook -f deploy/environments/homelab.yaml --set ingress.host=echobook.example.com > /dev/null
+          out=$(helm template t deploy/helm/echobook -f deploy/environments/homelab.yaml --set ingress.host=echobook.example.com)
+          # homelab values must leave the ingress and storage class to the cluster's defaults
+          if grep -qE "ingressClassName|storageClassName" <<<"$out"; then echo "::error::homelab values pin a class"; exit 1; fi
           bash -n deploy/scripts/deploy.sh
           # Every pod must opt out of service links (they collide with ECHOBOOK_* settings).
           out=$(helm template t deploy/helm/echobook --set ingress.enabled=true)

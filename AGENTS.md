@@ -26,6 +26,10 @@ The code lives in three other repositories. Each has its own AGENTS.md:
 - **Helm chart:** `helm lint deploy/helm/echobook` and `helm template` must pass. Bump `version` in
   `Chart.yaml` for every chart change, and `appVersion` when it should deploy new server/web images.
   Keep the rule that more than one server replica needs an external database.
+- **Use the cluster's defaults.** Shared values files (e.g. `deploy/environments/homelab.yaml`) must not
+  name an ingress class, a storage class, or controller-specific annotations (nginx or Traefik).
+  Clusters differ: leave those unset so the cluster's default IngressClass and StorageClass apply, and
+  pass anything cluster-specific (hostname, cert-manager issuer) from the deploy environment. CI checks this.
 - Never commit real hostnames, secrets or anyone's data in values files or examples.
 
 ## Git, CI and releases

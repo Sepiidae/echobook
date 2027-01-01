@@ -1,17 +1,14 @@
-# Values for a single-node homelab cluster: ingress-nginx, cert-manager with a ClusterIssuer
-# called "letsencrypt", and the local-path storage class (k3s). The hostname is NOT here: the
-# deploy script adds it from DEPLOY_HOST, so no real hostname is committed.
+# Values for a homelab cluster. Deliberately generic: nothing here names an ingress controller
+# or a storage class, so the cluster's DEFAULT IngressClass and StorageClass are used
+# (Traefik on stock k3s, ingress-nginx elsewhere; local-path on k3s). Clusters differ, so don't
+# pin them here.
+#
+# The deploy script adds what is specific to one cluster, from its environment:
+#   DEPLOY_HOST     public hostname (kept out of the repository)
+#   CLUSTER_ISSUER  optional cert-manager ClusterIssuer; when set, TLS is requested from it
 server:
   persistence:
-    storageClass: local-path   # SQLite wants a local disk, not NFS
     size: 50Gi
 
 ingress:
   enabled: true
-  className: nginx
-  annotations:
-    cert-manager.io/cluster-issuer: letsencrypt
-    # Audiobooks are big, and NiceGUI keeps a websocket open.
-    nginx.ingress.kubernetes.io/proxy-body-size: 4g
-    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
-    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"

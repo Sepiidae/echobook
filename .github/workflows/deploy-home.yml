@@ -7,6 +7,8 @@ name: Deploy (home cluster)
 # Needs, in the calling repository's 'home' environment (main branch and v* tags only):
 #   KUBECONFIG   kubeconfig of a ServiceAccount limited to the echobook namespace
 #   DEPLOY_HOST  public hostname (a secret so it's masked in public logs)
+#   and optionally the variable CLUSTER_ISSUER (cert-manager ClusterIssuer for TLS).
+# The ingress class and storage class are NOT set: the cluster's defaults are used.
 
 on:
   push:
@@ -55,6 +57,7 @@ jobs:
         env:
           KUBECONFIG_DATA: ${{ secrets.KUBECONFIG }}
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          CLUSTER_ISSUER: ${{ vars.CLUSTER_ISSUER }}
           SERVER_TAG: ${{ inputs.server_tag }}
           WEB_TAG: ${{ inputs.web_tag }}
         run: |
