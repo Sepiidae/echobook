@@ -1,2 +1,18 @@
 apiVersion: v1
-entries: {}
+entries:
+  echobook:
+  - apiVersion: v2
+    appVersion: 0.1.0
+    created: "2027-01-01T17:08:07.888555551Z"
+    description: EchoBook ebook and audiobook library (server + web client)
+    digest: a11884b611af965eb10d9eb5b27c7d085e6f9cb673a410823f8807c0bfc58235
+    home: https://github.com/Sepiidae/echobook
+    name: echobook
+    sources:
+    - https://github.com/Sepiidae/echobook-server
+    - https://github.com/Sepiidae/echobook-web
+    type: application
+    urls:
+    - https://github.com/Sepiidae/echobook/releases/download/echobook-0.1.1/echobook-0.1.1.tgz
+    version: 0.1.1
+generated: "2027-01-01T17:08:07.888567643Z"
