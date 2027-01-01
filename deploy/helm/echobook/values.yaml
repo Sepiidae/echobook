@@ -6,6 +6,10 @@ server:
   # With the default SQLite database keep this at 1. Set database.url to PostgreSQL or MariaDB
   # to run more replicas.
   replicas: 1
+  # SQLite journal mode. The chart can't tell whether the volume is local or a network filesystem
+  # (NFS, SMB), where WAL doesn't work, so it uses "delete", which works on both. Set "wal" for a
+  # little more speed when you know the volume is local. Ignored with PostgreSQL or MariaDB.
+  sqliteJournalMode: delete
   port: 8080
   resources: {}
   env: {}            # extra ECHOBOOK_* settings

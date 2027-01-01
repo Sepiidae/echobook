@@ -17,6 +17,8 @@ helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version }}
 - name: ECHOBOOK_DATABASE_URL
   value: {{ .Values.database.url | quote }}
 {{- end }}
+- name: ECHOBOOK_SQLITE_JOURNAL_MODE
+  value: {{ .Values.server.sqliteJournalMode | default "delete" | quote }}
 - name: ECHOBOOK_SECRET_KEY
   valueFrom: { secretKeyRef: { name: {{ .Values.secretKey.existingSecret | default (printf "%s-secret" (include "echobook.fullname" .)) }}, key: ECHOBOOK_SECRET_KEY } }
 {{- range $k, $v := .Values.server.env }}
