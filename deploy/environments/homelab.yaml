@@ -1,0 +1,17 @@
+# Values for a single-node homelab cluster: ingress-nginx, cert-manager with a ClusterIssuer
+# called "letsencrypt", and the local-path storage class (k3s). The hostname is NOT here: the
+# deploy script adds it from DEPLOY_HOST, so no real hostname is committed.
+server:
+  persistence:
+    storageClass: local-path   # SQLite wants a local disk, not NFS
+    size: 50Gi
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    # Audiobooks are big, and NiceGUI keeps a websocket open.
+    nginx.ingress.kubernetes.io/proxy-body-size: 4g
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"

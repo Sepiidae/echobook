@@ -1,0 +1,81 @@
+name: Deploy (home cluster)
+
+# Deploys EchoBook to the maintainer's home cluster through Rancher.
+# - Here: when the chart or environment values change on main, or by hand.
+# - From echobook-server / echobook-web releases: they call this workflow with their new tag
+#   (uses: Sepiidae/echobook/.github/workflows/deploy-home.yml@main, secrets: inherit).
+# Needs, in the calling repository's 'home' environment (main branch and v* tags only):
+#   KUBECONFIG   kubeconfig of a ServiceAccount limited to the echobook namespace
+#   DEPLOY_HOST  public hostname (a secret so it's masked in public logs)
+
+on:
+  push:
+    branches: [main]
+    paths: ["deploy/**"]
+  workflow_dispatch:
+    inputs:
+      server_tag:
+        description: Server image tag (empty = keep the running one)
+        required: false
+      web_tag:
+        description: Web image tag (empty = keep the running one)
+        required: false
+  workflow_call:
+    inputs:
+      server_tag:
+        type: string
+        required: false
+      web_tag:
+        type: string
+        required: false
+    secrets:
+      KUBECONFIG:
+        required: false
+      DEPLOY_HOST:
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-home
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: home
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Sepiidae/echobook
+          ref: main
+      - uses: azure/setup-helm@v4
+      - name: Deploy
+        env:
+          KUBECONFIG_DATA: ${{ secrets.KUBECONFIG }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          SERVER_TAG: ${{ inputs.server_tag }}
+          WEB_TAG: ${{ inputs.web_tag }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KUBECONFIG_DATA" ] || [ -z "$DEPLOY_HOST" ]; then
+            echo "::warning::KUBECONFIG or DEPLOY_HOST is not set in the 'home' environment; not deploying"; exit 0
+          fi
+          export KUBECONFIG="$RUNNER_TEMP/kubeconfig"
+          umask 077; printf '%s\n' "$KUBECONFIG_DATA" > "$KUBECONFIG"
+          args=()
+          [ -n "$SERVER_TAG" ] && args+=(--server "$SERVER_TAG")
+          [ -n "$WEB_TAG" ] && args+=(--web "$WEB_TAG")
+          deploy/scripts/deploy.sh "${args[@]}"
+          rm -f "$KUBECONFIG"
+      - name: Check the site answers
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          [ -n "$DEPLOY_HOST" ] || exit 0
+          for i in $(seq 1 30); do
+            if curl -fsS -o /dev/null "https://$DEPLOY_HOST/healthz"; then echo "site is up"; exit 0; fi
+            sleep 10
+          done
+          echo "::warning::https://<host>/healthz did not answer within 5 minutes (TLS may still be issuing)"

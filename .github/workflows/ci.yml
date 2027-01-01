@@ -21,6 +21,8 @@ jobs:
           helm template t deploy/helm/echobook > /dev/null
           helm template t deploy/helm/echobook --set ingress.enabled=true > /dev/null
           helm template t deploy/helm/echobook --set server.replicas=3 --set database.url=postgresql+asyncpg://e@db/e > /dev/null
+          helm template t deploy/helm/echobook -f deploy/environments/homelab.yaml --set ingress.host=echobook.example.com > /dev/null
+          bash -n deploy/scripts/deploy.sh
           if helm template t deploy/helm/echobook --set server.replicas=2 >/dev/null 2>&1; then
             echo "::error::chart must refuse multiple replicas on SQLite"; exit 1
           fi
