@@ -11,7 +11,7 @@ This is the umbrella repository: the plan, architecture decisions and deployment
 |---|---|
 | [echobook-server](https://github.com/Sepiidae/echobook-server) | REST API (Python, FastAPI) |
 | [echobook-web](https://github.com/Sepiidae/echobook-web) | Web client (Python, NiceGUI, Material). The only client that writes |
-| [echobook-clients](https://github.com/Sepiidae/echobook-clients) | Desktop and mobile apps (Rust, Slint, Material). Read-only, with offline cache |
+| [echobook-clients](https://github.com/Sepiidae/echobook-clients) | Desktop and mobile apps (Rust, egui, Material 3). Read-only, with offline cache |
 
 - **Plan:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - **Decisions:** [docs/adr/](docs/adr/)
