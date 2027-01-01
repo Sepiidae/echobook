@@ -36,4 +36,4 @@ The code lives in three other repositories. Each has its own AGENTS.md:
 
 - `main` is protected. Work on a branch and open a PR. Merge when the **CI passed** check is green.
 - A merged change to `Chart.yaml`'s `version` publishes the chart to
-  `https://sepiidae.github.io/echobook/charts`. Ask the user before bumping it.
+  `https://sepiidae.github.io/echobook`. Ask the user before bumping it.
