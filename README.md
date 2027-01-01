@@ -24,7 +24,7 @@ echo "ECHOBOOK_SECRET_KEY=$(openssl rand -hex 32)" > deploy/.env
 docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d
 
 # Kubernetes
-helm repo add echobook https://sepiidae.github.io/echobook/charts   # after the first chart release
+helm repo add echobook https://sepiidae.github.io/echobook   # after the first chart release
 helm install echobook echobook/echobook
 # or from a checkout:
 helm install echobook deploy/helm/echobook

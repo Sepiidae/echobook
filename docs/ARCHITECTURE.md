@@ -351,7 +351,7 @@ for home users. Docker and Helm keep them separate.
   default) runs `apt-get install --only-upgrade echobook` or the dnf equivalent.
 - **Docker:** `:1`, `:1.4` and `:latest` tags. The admin UI shows "update available". Automating it
   is left to Watchtower or Renovate.
-- **Helm:** chart repo at `https://sepiidae.github.io/echobook/charts`, with a `helm upgrade`
+- **Helm:** chart repo at `https://sepiidae.github.io/echobook`, with a `helm upgrade`
   pre-upgrade hook Job that runs the backup and then `echobook migrate`.
 - **Desktop:** [Velopack](https://velopack.io) gives delta updates on Windows, macOS and Linux.
 - **Mobile:** through the app stores (and F-Droid for the apk).
