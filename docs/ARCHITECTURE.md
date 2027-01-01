@@ -215,7 +215,16 @@ Turns a PDF, EPUB, MOBI/AZW3, DOCX, TXT or Markdown book into an audiobook.
   markers, tags and cover) → link to the same `work` as the ebook and write the **sync map** from
   the segment timings → review queue → organised like any other book.
 
-### 2.11 Importing from Audiobookshelf
+### 2.11 Importing from other library servers
+
+All imports share one **connector framework**: connect → dry-run preview → map libraries to repos
+and users → import as a queue job → re-sync later (only new or changed items). Dedupe rules,
+storage quotas and "never write to the source" are the same for every connector. Connectors:
+**Audiobookshelf** (details below), **Calibre** (content server API or a library folder's
+`metadata.db` + OPF files), **Kavita**, **BookLore**, **Komga** and **Storyteller**. Storyteller's
+aligned EPUB 3 Media Overlays become read-along sync maps (#17).
+
+Audiobookshelf:
 
 - Connect with an ABS URL and API token (read-only use, encrypted), or point at an ABS library
   folder that EchoBook can see and read its `metadata.json` / `metadata.abs` sidecars.
@@ -225,6 +234,16 @@ Turns a PDF, EPUB, MOBI/AZW3, DOCX, TXT or Markdown book into an audiobook.
 - A dry-run preview comes first. The import then runs as a queue job. Duplicates are found by
   hash, ASIN/ISBN, then author+title. ABS metadata counts as reviewed. Running it again imports
   only new or changed items, so both servers can run side by side during a move.
+
+### 2.12 Public-domain catalogs
+
+Users can browse and search **Project Gutenberg, Standard Ebooks, Feedbooks Public Domain,
+ManyBooks** (only if it offers an official API or feed) and **LibriVox** (audiobooks) from a
+Discover page, and add books to a repo. Downloads go through normal ingest with the metadata
+already filled in. EchoBook uses each site's official API, OPDS feed or catalog dump (never
+scraping), caches and rate-limits, honours robots.txt and terms, and keeps attribution. LibriVox
+recordings are paired with the matching Gutenberg text for read-along. The admin can turn each
+catalog off (#18).
 
 ## 3. Web client (`echobook-web`)
 
@@ -256,6 +275,11 @@ apps/
   licence. Our code stays MIT, but the apps must show Slint attribution (see ADR 0002).
 - **Read-only.** Browse, search, read, listen. The only things they write are progress, bookmarks
   and device registration.
+- **Other servers:** the apps can also connect, read-only, to other open-source library servers
+  through a `LibrarySource` trait in `echobook-core`: any **OPDS 1.2/2.0** catalog first (that
+  covers calibre-web, Calibre, Kavita, Komga, BookLore and COPS), then the native APIs of
+  Audiobookshelf, Kavita, Komga, the Calibre content server and Jellyfin. The offline cache,
+  progress queue and read-along work the same for every source (#19).
 - **Offline cache:** download a book or a whole series. Files are stored by content hash in SQLite
   (rusqlite), with a size cap, LRU eviction and pinning ("keep this series").
 - **Progress sync:** ebook positions as Readium locators (href + progression + CFI), audio as
@@ -362,9 +386,11 @@ for home users. Docker and Helm keep them separate.
 | M7 | Mobile clients | clients | Android then iOS; background audio; stores |
 | M8 | Local sharing | server, clients | DLNA MediaServer, share-agent, OPDS, WebDAV |
 | M9 | Supporter licences | clients, server, web | Real signing key, key stored on account, guards wired into features, Sponsors link |
-| M10 | Audiobookshelf import | server, web | API and folder import, dry run, user mapping, re-sync (#15) |
+| M10 | Imports | server, web | Connector framework; Audiobookshelf (#15), Calibre, Kavita, BookLore, Komga, Storyteller (#17) |
 | M11 | Audiobook generation | server, web | OpenAI-compatible TTS, chapter detection, MP3 + M4B, queue (#14) |
 | M12 | Read-along | server, web, clients | Sync maps (overlays, generated, aligned, chapter), follow-along in readers (#12) |
+| M13 | Public-domain catalogs | server, web | Gutenberg, Standard Ebooks, Feedbooks, ManyBooks, LibriVox; Discover page (#18) |
+| M14 | Other servers in the apps | clients | LibrarySource; OPDS, then Audiobookshelf, Kavita, Komga, Calibre, Jellyfin (#19) |
 
 **Spike first (before M6):** Slint on Android and iOS with background audio playback, and EPUB
 rendering quality in Slint. If the EPUB renderer isn't good enough, the fallback is a minimal
@@ -380,3 +406,5 @@ system WebView used only for the reader view (ADR needed).
    source allows (§2.9, ADR 0005).
 6. Added: **audiobook generation** with OpenAI-compatible TTS (§2.10) and **Audiobookshelf import**
    (§2.11), both on the shared job queue (§2.8).
+7. Added: imports from **Calibre, Kavita, BookLore, Komga, Storyteller** (§2.11), **public-domain
+   catalogs** (§2.12), and the native apps connecting to **other library servers** (§4).
