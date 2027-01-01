@@ -1,0 +1,45 @@
+server:
+  image:
+    repository: ghcr.io/sepiidae/echobook-server
+    tag: ""          # defaults to the chart's appVersion
+    pullPolicy: IfNotPresent
+  # With the default SQLite database keep this at 1. Set database.url to PostgreSQL or MariaDB
+  # to run more replicas.
+  replicas: 1
+  port: 8080
+  resources: {}
+  env: {}            # extra ECHOBOOK_* settings
+  persistence:
+    enabled: true
+    size: 20Gi
+    storageClass: ""
+    accessMode: ReadWriteOnce
+
+web:
+  image:
+    repository: ghcr.io/sepiidae/echobook-web
+    tag: ""
+    pullPolicy: IfNotPresent
+  replicas: 1
+  port: 8081
+  resources: {}
+  env: {}
+
+database:
+  # Empty: SQLite on the server's volume. Otherwise a SQLAlchemy URL, e.g.
+  # postgresql+asyncpg://echobook@postgres/echobook. Put the password in existingSecret.
+  url: ""
+  existingSecret: ""       # secret with key ECHOBOOK_DATABASE_URL; overrides url
+secretKey:
+  existingSecret: ""       # secret with key ECHOBOOK_SECRET_KEY; generated if empty
+
+# Before `helm upgrade`, run a backup and the schema migration as a hook Job.
+upgradeHook:
+  enabled: true
+
+ingress:
+  enabled: false
+  className: ""
+  host: echobook.example.com
+  tls: []
+  annotations: {}

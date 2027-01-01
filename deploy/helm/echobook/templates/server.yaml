@@ -1,0 +1,68 @@
+{{- $fn := include "echobook.fullname" . }}
+{{- if and (gt (int .Values.server.replicas) 1) (not (or .Values.database.url .Values.database.existingSecret)) }}
+{{- fail "server.replicas > 1 needs an external database (database.url or database.existingSecret); SQLite supports one replica" }}
+{{- end }}
+{{- if .Values.server.persistence.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $fn }}-data
+  labels: {{- include "echobook.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  accessModes: [{{ .Values.server.persistence.accessMode }}]
+  {{- with .Values.server.persistence.storageClass }}
+  storageClassName: {{ . }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.server.persistence.size }}
+---
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $fn }}-server
+  labels: {{- include "echobook.labels" . | nindent 4 }}
+    app.kubernetes.io/component: server
+spec:
+  replicas: {{ .Values.server.replicas }}
+  {{- if not (or .Values.database.url .Values.database.existingSecret) }}
+  strategy: { type: Recreate }
+  {{- end }}
+  selector:
+    matchLabels: { app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/component: server }
+  template:
+    metadata:
+      labels: {{- include "echobook.labels" . | nindent 8 }}
+        app.kubernetes.io/component: server
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, fsGroup: 10001 }
+      containers:
+        - name: server
+          image: {{ include "echobook.serverImage" . }}
+          imagePullPolicy: {{ .Values.server.image.pullPolicy }}
+          args: ["serve"]
+          env: {{- include "echobook.serverEnv" . | nindent 12 }}
+          ports: [{ name: http, containerPort: {{ .Values.server.port }} }]
+          readinessProbe: { httpGet: { path: /healthz, port: http } }
+          livenessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 20 }
+          resources: {{- toYaml .Values.server.resources | nindent 12 }}
+          volumeMounts: [{ name: data, mountPath: /data }]
+      volumes:
+        - name: data
+          {{- if .Values.server.persistence.enabled }}
+          persistentVolumeClaim: { claimName: {{ $fn }}-data }
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $fn }}-server
+  labels: {{- include "echobook.labels" . | nindent 4 }}
+spec:
+  selector: { app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/component: server }
+  ports: [{ name: http, port: {{ .Values.server.port }}, targetPort: http }]

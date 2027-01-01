@@ -1,0 +1,44 @@
+{{- if .Values.upgradeHook.enabled }}
+{{- $fn := include "echobook.fullname" . }}
+# Runs on `helm upgrade`, before the new pods start: back up, then migrate the schema.
+# `echobook backup` and `echobook migrate` arrive in milestones M1/M4; until then this is a no-op check.
+# Known issue (M4): with SQLite on a ReadWriteOnce volume the Job can only mount it on the same node
+# as the running server pod. The real hook must scale the server to 0 first, or use an external DB.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ $fn }}-pre-upgrade
+  labels: {{- include "echobook.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: pre-upgrade
+    helm.sh/hook-weight: "0"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, fsGroup: 10001 }
+      containers:
+        - name: migrate
+          image: {{ include "echobook.serverImage" . }}
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -e
+              if echobook --help | grep -q migrate; then
+                echobook backup --reason pre-upgrade
+                echobook migrate
+              else
+                echo "this server version has no migrations yet"
+              fi
+          env: {{- include "echobook.serverEnv" . | nindent 12 }}
+          volumeMounts: [{ name: data, mountPath: /data }]
+      volumes:
+        - name: data
+          {{- if .Values.server.persistence.enabled }}
+          persistentVolumeClaim: { claimName: {{ $fn }}-data }
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+{{- end }}

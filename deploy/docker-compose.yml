@@ -1,0 +1,24 @@
+# EchoBook server + web client with SQLite. Start: docker compose -f deploy/docker-compose.yml up -d
+# Then open http://localhost:8081
+name: echobook
+services:
+  server:
+    image: ghcr.io/sepiidae/echobook-server:${ECHOBOOK_VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      ECHOBOOK_SECRET_KEY: ${ECHOBOOK_SECRET_KEY:?set ECHOBOOK_SECRET_KEY in .env}
+    volumes:
+      - echobook-data:/data
+    ports:
+      - "8080:8080"
+  web:
+    image: ghcr.io/sepiidae/echobook-web:${ECHOBOOK_VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      ECHOBOOK_WEB_API_URL: http://server:8080
+      ECHOBOOK_WEB_STORAGE_SECRET: ${ECHOBOOK_SECRET_KEY}
+    depends_on: [server]
+    ports:
+      - "8081:8081"
+volumes:
+  echobook-data:

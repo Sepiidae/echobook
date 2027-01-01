@@ -1,0 +1,32 @@
+name: Release chart
+
+# Publishes the Helm chart to gh-pages (https://sepiidae.github.io/echobook/charts) whenever a
+# change to deploy/helm lands on main with a new Chart.yaml version.
+
+on:
+  push:
+    branches: [main]
+    paths: ["deploy/helm/**"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: azure/setup-helm@v4
+      - run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+      - uses: helm/chart-releaser-action@v1
+        with:
+          charts_dir: deploy/helm
+          pages_branch: gh-pages
+          pages_index_path: charts/index.yaml
+        env:
+          CR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CR_SKIP_EXISTING: "true"

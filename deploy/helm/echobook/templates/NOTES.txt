@@ -1,0 +1,7 @@
+EchoBook {{ .Chart.AppVersion }} is installed.
+{{- if .Values.ingress.enabled }}
+Open https://{{ .Values.ingress.host }}
+{{- else }}
+kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "echobook.fullname" . }}-web {{ .Values.web.port }}
+then open http://127.0.0.1:{{ .Values.web.port }}
+{{- end }}
