@@ -1,0 +1,68 @@
+name: Platform release notes
+
+# Drafts the combined notes of an EchoBook platform release (server, web, apps and Helm chart
+# versions tested together) with scripts/platform-release.py, and opens a pull request that adds
+# docs/releases/<platform>.md and the row in docs/releases/COMPATIBILITY.md. Run it by hand after
+# the versions were tested together (AGENTS.md, Releases). It doesn't tag or publish anything.
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Platform release, <year>.<month>.<n> (e.g. 2027.01.5)
+        required: true
+      server:
+        description: Server version (e.g. 0.4.1)
+        required: true
+      web:
+        description: Web version (e.g. 0.3.1)
+        required: true
+      clients:
+        description: Apps version (e.g. 0.1.0), or main / a commit SHA for an unreleased CI build
+        required: true
+        default: main
+      chart:
+        description: Helm chart version (e.g. 0.1.5)
+        required: true
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: read
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Draft the combined notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLATFORM_VERSION: ${{ inputs.platform }}
+          SERVER_VERSION: ${{ inputs.server }}
+          WEB_VERSION: ${{ inputs.web }}
+          CLIENTS_VERSION: ${{ inputs.clients }}
+          CHART_VERSION: ${{ inputs.chart }}
+        run: |
+          set -euo pipefail
+          [[ "$PLATFORM_VERSION" =~ ^[0-9]{4}\.[0-9]{2}\.[0-9]+$ ]] || { echo "::error::platform must look like 2027.01.5"; exit 1; }
+          python3 scripts/platform-release.py --write
+          cat "docs/releases/$PLATFORM_VERSION.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Open a pull request for the maintainer to edit and merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLATFORM_VERSION: ${{ inputs.platform }}
+        run: |
+          set -euo pipefail
+          branch="platform-release-$PLATFORM_VERSION"
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git switch -c "$branch"
+          git add docs/releases
+          git commit -m "Platform release $PLATFORM_VERSION: combined notes and compatibility row"
+          git push -u origin "$branch"
+          # A PR opened with the workflow token doesn't start CI: close and reopen it (or push an
+          # edit) to run the checks. If the repository doesn't let Actions open PRs, open it by hand.
+          gh pr create --label docs --title "Platform release $PLATFORM_VERSION" \
+            --body "Combined release notes drafted by the Platform release notes workflow. Edit them for clarity before merging (AGENTS.md, Releases)." \
+            || echo "::warning::could not open the PR; open one from the branch $branch"

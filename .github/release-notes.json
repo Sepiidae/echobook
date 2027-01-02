@@ -1,0 +1,8 @@
+{
+  "product": "EchoBook Helm chart",
+  "compatibility": {
+    "Default images": "appVersion in deploy/helm/echobook/Chart.yaml, server.image.tag in values.yaml",
+    "Kubernetes": "any cluster with a default IngressClass and StorageClass; more than one server replica needs an external database",
+    "Tested with": "the platform release in docs/releases/COMPATIBILITY.md that lists this chart version"
+  }
+}

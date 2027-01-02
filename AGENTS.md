@@ -36,4 +36,57 @@ The code lives in three other repositories. Each has its own AGENTS.md:
 
 - `main` is protected. Work on a branch and open a PR. Merge when the **CI passed** check is green.
 - A merged change to `Chart.yaml`'s `version` publishes the chart to
-  `https://sepiidae.github.io/echobook`. Ask the user before bumping it.
+  `https://sepiidae.github.io/echobook` and tags it `echobook-<version>`. Ask the user before
+  bumping it. See **Releases** below.
+
+## Releases
+
+These rules bind everyone who makes a release: people, Claude and other bots. Each component
+repository's AGENTS.md has the same rules for its own releases.
+
+**Labels.** Every PR carries exactly one release-notes label: `feature`, `bug`, `security`,
+`dependencies`, `docs` or `chore`. The **PR label** workflow adds one from the branch name or
+title or from the issue the PR fixes, and fails when it can't decide: then add it
+(`gh pr edit <n> --add-label docs`). `.github/release.yml` maps the labels to the notes' sections.
+
+**Release notes** (every component release and every chart release) are detailed, in these
+sections and this order: Compatibility, Features, Bug fixes, Security, Other changes, Known issues,
+Issues closed. Each merged PR is one plain-language line with its PR and issue links
+(`- Optional DLNA support on the host network (#33; fixes #32)`); nothing is left out, and
+dependency bumps, docs and chore PRs are grouped under Other changes. The notes are built from the
+PRs merged between the previous tag and the new one by `scripts/release-notes.py` (the same script
+in all four repositories; `gh api` only), then edited for clarity. Compatibility states the API
+version, and for the web client and apps the minimum server version (`.github/release-notes.json`).
+No @-mentions, secrets, hostnames or personal data.
+
+**Chart releases.** Draft the notes with
+`GH_REPO=Sepiidae/echobook scripts/release-notes.py --tag-prefix echobook- --tag echobook-<version> --head main`,
+edit them and commit them as `docs/releases/echobook-<version>.md` in the PR that bumps
+`Chart.yaml`. Check that CI passed on `main` as a separate step after merging. The Release chart
+workflow replaces chart-releaser's one-line body with that file (or with the raw draft if there is
+none).
+
+### Platform releases: versions tested together
+
+A **platform release** (`<year>.<month>.<n>`, e.g. 2027.01.4) names the server, web, desktop,
+Android and Helm chart versions that were tested together. `docs/releases/COMPATIBILITY.md` lists
+them all, newest last; `docs/releases/<platform>.md` has the combined notes of each.
+
+1. **Which versions:** the latest release of each component (the clients may be "unreleased": a CI
+   debug build of a named commit on `main`), and the chart version that deploys them.
+2. **Tested together how:** each version's CI passed on its tagged commit (check with
+   `gh run list -R Sepiidae/<repo> -w ci.yml ...` as a separate step, never assumed); the server and
+   web releases were deployed with that chart to the maintainer's home cluster by
+   `deploy-home.yml` and its check passed; and the desktop and Android builds were signed in to
+   that server and used to read, listen and sync progress. Write down anything that failed under
+   the component's Known issues.
+3. **Combined notes:** run the **Platform release notes** workflow (Actions, inputs: platform,
+   server, web, clients, chart) or locally
+   `scripts/platform-release.py --platform <p> --server <v> --web <v> --clients <v|main|sha> --chart <v> --write`.
+   It adds the row to `COMPATIBILITY.md` and writes `docs/releases/<platform>.md`: a table of the
+   versions and how they were tested, then each component's notes (Compatibility, Features, Bug
+   fixes, Security, Other changes, Known issues, Issues closed) since the previous platform
+   release, with links qualified by repository. Edit it for clarity, open a PR, merge when CI
+   passes.
+4. Neither the script nor the workflow tags or publishes anything. Ask the maintainer before any
+   tag or release.

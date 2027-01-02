@@ -11,6 +11,8 @@ on:
 
 permissions:
   contents: write
+  issues: read # scripts/release-notes.py reads closed and open issues
+  pull-requests: read # ... and the merged PRs
 
 jobs:
   release:
@@ -24,9 +26,34 @@ jobs:
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
       - uses: helm/chart-releaser-action@v1
+        id: cr
         with:
           charts_dir: deploy/helm
           pages_branch: gh-pages
         env:
           CR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CR_SKIP_EXISTING: "true"
+      - name: Release notes for a new chart version
+        # Replaces chart-releaser's one-line body with notes drafted from the merged PRs and closed
+        # issues since the previous chart tag (AGENTS.md, Releases). A body that already has the
+        # notes (a rerun, or edited by hand) is left alone.
+        if: steps.cr.outputs.changed_charts != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG_PREFIX: echobook-
+          NOTES_OUTPUT: release-notes.md
+        run: |
+          version=$(grep -m1 '^version:' deploy/helm/echobook/Chart.yaml | awk '{print $2}' | tr -d '"')
+          export RELEASE_TAG="echobook-$version"
+          body=$(gh release view "$RELEASE_TAG" --json body --jq .body 2>/dev/null) || { echo "no release $RELEASE_TAG"; exit 0; }
+          if grep -qF '<!-- echobook-release-notes -->' <<<"$body"; then echo "$RELEASE_TAG already has notes"; exit 0; fi
+          if [ -f "docs/releases/$RELEASE_TAG.md" ]; then
+            export NOTES_FROM_FILE="docs/releases/$RELEASE_TAG.md"
+          fi
+          if python3 scripts/release-notes.py; then
+            gh release edit "$RELEASE_TAG" --notes-file release-notes.md
+            cat release-notes.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::scripts/release-notes.py failed; edit the notes of $RELEASE_TAG by hand"
+          fi
