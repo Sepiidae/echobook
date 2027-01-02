@@ -51,7 +51,7 @@ Secret Service or the Android Keystore).
 | **Jellyfin** 10.8 or newer | Username and password | Books libraries: ebooks and audiobooks, search | Listening |
 | **Calibre** (calibre's own content server) | None, or the server's username and password | Libraries, books, authors, series, search, read EPUB and CBZ | No, kept on the device |
 | **OPDS catalog**, 1.2 or 2.0 (calibre-web, BookLore, Project Gutenberg, Standard Ebooks and more) | None, or a username and password | Sections, books, search, read, listen | No, kept on the device |
-| **EchoBook** | Username or email and password, with two-factor codes | Libraries, books, authors, series, search, read, listen, download, bookmarks, your signed-in devices | Once the server supports it (see below) |
+| **EchoBook** | Username or email and password, with two-factor codes | Libraries, books, authors, series, search, read, listen, download, bookmarks, your signed-in devices | Reading and listening, both ways (server 0.5.0 or newer) |
 
 - For **calibre-web**, choose **OPDS catalog** and use its `/opds` address.
 - For **Jellyfin** ebooks, your Jellyfin user needs **Allow media downloading**.
@@ -60,10 +60,9 @@ Secret Service or the Android Keystore).
 **With an EchoBook server**, **Home** shows "Continue listening", "Continue reading" and
 "Recently added" shelves across your libraries. Each library has cover grids of books, authors
 and series, and search. A book's page has **Listen**, **Read** and **⬇ Download**, its chapters
-and bookmarks, and how far you've got. Progress and bookmarks sync with the EchoBook server as
-soon as it supports them
-([echobook-server#76](https://github.com/Sepiidae/echobook-server/pull/76), coming soon); until
-then the apps keep them on the device and nothing is lost.
+and bookmarks, and how far you've got. Progress and bookmarks sync with the EchoBook server
+(server 0.5.0 or newer). With an older server the apps keep them on the device and nothing is
+lost.
 
 ## Reading
 

@@ -15,6 +15,8 @@ platform release is tested and recorded; `scripts/platform-release.py` drafts th
 Platform releases are numbered `<year>.<month>.<n>`. "Unreleased" means a CI debug build of the
 named commit on `main` (no tag yet). Rows 2027.01.1 to 2027.01.3 were reconstructed from the
 component tags and the home-cluster deployments of the day; the apps weren't recorded for them.
+Rows 2027.01.5 and 2027.01.6 were deployed one after the other on the same evening, and the apps
+weren't recorded for them either.
 
 | Platform release | Date | Server | Web | Desktop | Android | Helm chart | API | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -22,3 +24,6 @@ component tags and the home-cluster deployments of the day; the apps weren't rec
 | 2027.01.2 | 2027-01-01 | 0.3.0 | 0.2.0 | not recorded | not recorded | 0.1.3 | v1 | [notes](2027.01.2.md) |
 | 2027.01.3 | 2027-01-01 | 0.3.1 | 0.2.1 | not recorded | not recorded | 0.1.3 | v1 | [notes](2027.01.3.md) |
 | 2027.01.4 | 2027-01-01 | 0.4.0 | 0.3.0 | unreleased (CI debug build, main a48858b) | unreleased (debug APK of main a48858b, installed on an Android phone) | 0.1.4 | v1 | [notes](2027.01.4.md) |
+| 2027.01.5 | 2027-01-01 | 0.5.0 | 0.4.0 | not recorded | not recorded | 0.1.4 | v1 | [notes](2027.01.5.md) |
+| 2027.01.6 | 2027-01-01 | 0.6.0 | 0.5.0 | not recorded | not recorded | 0.1.4 | v1 | [notes](2027.01.6.md) |
+| 2027.01.7 | 2027-01-02 | 0.7.0 | 0.6.0 | unreleased (CI debug build, main 6158792) | unreleased (debug APK of 4a529ea, the same code as main 0795b4b, installed on an Android phone) | 0.1.4 | v1 | [notes](2027.01.7.md) |

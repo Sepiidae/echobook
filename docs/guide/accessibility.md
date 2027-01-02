@@ -15,8 +15,13 @@ problems are bugs.
 - **Page colours** in the apps' reader: **Light**, **Dark** and **Sepia**. Body text in every one
   meets WCAG AAA contrast (at least 7:1), and the apps' own screens meet WCAG AA, checked by
   automated tests.
-- **Dark mode:** the apps start dark and offer **Light** or **System** under Appearance. The web
-  client follows your system's light or dark setting.
+- **Dark mode:** the apps start dark and offer **Light** or **System** under Appearance. Since web
+  0.4.0 the web client has a high-contrast dark theme by default, with text that meets WCAG AA
+  and focus outlines that stay visible; choose **Light** or follow your system from the user
+  menu, and the choice is saved.
+- **The web reader** (since web 0.4.0 with server 0.5.0): light, sepia and dark pages, text size
+  and font for EPUBs, and fit page or width for comics
+  ([Reading and listening on the web](web-reading-and-listening.md)).
 - **Comics:** fit the page or the width, or view at full size and scroll.
 - **Listen instead:** any book that has audio can be played in the web client and the apps.
 
@@ -25,13 +30,19 @@ problems are bugs.
 - **Read-along** in the apps: the sentence being spoken is highlighted and the pages turn with the
   narration, for EPUBs with built-in narration (EPUB 3 Media Overlays) or with an EchoBook
   alignment file. Tap any sentence to jump the audio there. Read-along is free, always.
+- **Read-along in the web browser** (since web 0.4.0 with server 0.5.0): the passage being spoken
+  is highlighted and the pages turn with it; tap text to jump the audio there.
+- **Any book read aloud** (since server 0.6.0 and web 0.6.0): make an audiobook, with read-along
+  timings, from an EPUB or PDF that never had one
+  ([Making audiobooks with text-to-speech](audiobooks.md)).
 
 ### For listening
 
-- **Speed** from 0.5x to 3x in the apps, with voices kept at their natural pitch, and 0.75x to 2x
-  in the web client.
+- **Speed** from 0.5x to 3x in the apps, with voices kept at their natural pitch, and a speed
+  control in the web client's audio bar.
 - **30-second skips**, chapter lists and previous/next chapter.
-- **Sleep timer** in the apps: 15, 30, 45 or 60 minutes.
+- **Sleep timer** in the apps (15, 30, 45 or 60 minutes) and in the web client (minutes, or the
+  end of the chapter).
 - On Android, background playback with lock-screen controls, which pauses for calls and when
   headphones are unplugged.
 
@@ -44,26 +55,17 @@ problems are bugs.
 - **The desktop apps** expose their controls to screen readers through AccessKit (Windows
   Narrator, macOS VoiceOver, Linux Orca), with labels on icon-only buttons and covers.
 - **Keyboard control** of the apps' reader, comics and player
-  ([keys](apps.md#reading)).
+  ([keys](apps.md#reading)), and of the web reader (arrow keys, Page Up and Page Down, Space),
+  with labels on its controls for screen readers.
 - **Big touch targets** in the apps' navigation, which moves to a bottom bar on narrow screens.
 
 ### For moving between devices
 
 - The apps sync your place with Audiobookshelf, Kavita, Komga and Jellyfin, and keep progress
   made offline until they can send it.
-
-## Coming soon
-
-- **A full reader in the web browser** with light, sepia and dark pages, text size and font,
-  keyboard, swipe and tap controls, and **read-along**
-  ([echobook-web#35](https://github.com/Sepiidae/echobook-web/pull/35)).
-- **A high-contrast dark theme** for the web client that meets WCAG AA, with visible focus
-  outlines and a light option ([echobook-web#36](https://github.com/Sepiidae/echobook-web/pull/36)).
-- **Your place on every device** with the EchoBook server: reading and listening progress,
-  bookmarks and highlights ([echobook-server#76](https://github.com/Sepiidae/echobook-server/pull/76)).
-  The apps are ready for it.
-- **Any book read aloud:** generate an audiobook, with read-along timings, from an EPUB or PDF that
-  never had one ([echobook-server#80](https://github.com/Sepiidae/echobook-server/pull/80)).
+- **Your place on every device** with the EchoBook server (since server 0.5.0): reading and
+  listening progress, bookmarks and highlights are kept on the server. The web reader (since web
+  0.4.0) and the apps use them.
 
 ## Planned
 

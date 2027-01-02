@@ -84,16 +84,17 @@ To change a book later, open it in the library and select **Edit**. Switch on **
 the folder changes** if the new title or series should move its folder. **Delete** removes its
 files from storage for good.
 
-## Coming soon
+## Other ways to add books
 
-- **Audiobooks made from ebooks:** turn an EPUB or PDF into an M4B audiobook with chapters, using
-  a text-to-speech service you choose
-  ([echobook-server#80](https://github.com/Sepiidae/echobook-server/pull/80)).
-- **Imports** from Audiobookshelf, Calibre, Kavita, Komga, BookLore and Storyteller
-  ([echobook-server#82](https://github.com/Sepiidae/echobook-server/pull/82)).
-- **A Discover page for public-domain catalogs.** The server can already search Project
-  Gutenberg, Standard Ebooks and LibriVox and add a book straight to a repo, with the catalog's
-  metadata and attribution (through its API, `/api/v1/catalogs`). The web page for it is in
-  progress.
+- **Audiobooks made from ebooks** (since server 0.6.0 and web 0.6.0): turn an EPUB or PDF into an
+  M4B audiobook with chapters, using a text-to-speech service you choose. See
+  [Making audiobooks with text-to-speech](audiobooks.md).
+- **Imports** (since server 0.6.0 and web 0.6.0; Jellyfin since server 0.7.0): copy books and
+  reading progress from Audiobookshelf, Calibre, Kavita, Komga, BookLore, Storyteller and
+  Jellyfin. See [Importing from another library server](importing.md).
+- **Discover** (since server 0.5.0 and web 0.4.0): search public-domain catalogs such as Project
+  Gutenberg and Standard Ebooks, and add a book straight to a repo with the catalog's metadata
+  and attribution. Since web 0.6.0, Discover tells you that the new book waits in **Review** and
+  takes you there.
 
 Next: [reading and listening on the web](web-reading-and-listening.md).

@@ -1,8 +1,6 @@
 # Importing from another library server
 
-> **Coming soon**: the web client's Import page is in review
-> ([Sepiidae/echobook-web#9](https://github.com/Sepiidae/echobook-web/issues/9)). The server side
-> is done. This page describes the Import page as it will ship.
+Available since server 0.6.0 and web 0.6.0 (Jellyfin since server 0.7.0).
 
 Already keep your books in Audiobookshelf, Calibre, Kavita, Komga, BookLore or Storyteller? The
 web client's **Import** page copies them into an EchoBook library, with their metadata, covers
@@ -13,7 +11,7 @@ and, where the source has it, your reading and listening progress.
   automatically.
 - Run the import again later and only what changed on the source comes over.
 
-Importing from Jellyfin (coming soon) has its own page:
+Importing from Jellyfin has its own page:
 [Importing from Jellyfin](importing-jellyfin.md).
 
 ## What you need
