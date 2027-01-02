@@ -118,3 +118,15 @@ every other import:
   any time.
 - Access tokens are sealed with the server's secret key and never shown again, in the web client,
   the API or the logs.
+
+## When something goes wrong
+
+| What you see | What to do |
+|---|---|
+| **couldn't sign in to Jellyfin: ... refused the credentials (401)** when saving | Check the username and password by signing in to Jellyfin's own web page. Usernames are as Jellyfin shows them. |
+| **Test** says the credentials were refused, after it worked before | The token was signed out in Jellyfin (Dashboard > Devices) or the password changed. Edit the connection and enter the password again. |
+| An import fails with **does not allow this for these credentials (403)** | Turn on **Allow media downloading** for the Jellyfin user, then import again. |
+| **Test** can't reach the server | Use an address the EchoBook server can reach (from inside Docker, `localhost` is the EchoBook container itself, and is refused). If it's a private address and the administrator set `ECHOBOOK_IMPORT_ALLOW_PRIVATE=false`, ask them. |
+| No libraries in the preview | Only libraries whose content type is **Books** are read. Check the library's type in Jellyfin (Dashboard > Libraries). |
+| An audiobook came in as many books | Its files have no album tag, or sit in different folders. Fix the tags or folders in Jellyfin and re-sync, or combine the books in EchoBook. |
+| No progress came across | Check **Import progress** is on, and, when signed in as a Jellyfin administrator, that the Jellyfin user is mapped to an EchoBook account that can read the repo. |
