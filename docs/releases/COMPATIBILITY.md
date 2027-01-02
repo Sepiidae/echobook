@@ -21,4 +21,4 @@ component tags and the home-cluster deployments of the day; the apps weren't rec
 | 2027.01.1 | 2027-01-01 | 0.2.2 | 0.1.0 | not recorded | not recorded | 0.1.3 | v1 | [notes](2027.01.1.md) |
 | 2027.01.2 | 2027-01-01 | 0.3.0 | 0.2.0 | not recorded | not recorded | 0.1.3 | v1 | [notes](2027.01.2.md) |
 | 2027.01.3 | 2027-01-01 | 0.3.1 | 0.2.1 | not recorded | not recorded | 0.1.3 | v1 | [notes](2027.01.3.md) |
-| 2027.01.4 | 2027-01-01 | 0.4.0 | 0.3.0 | unreleased (CI debug build, main 1fc2e5e) | unreleased (CI debug build, main 1fc2e5e) | 0.1.4 | v1 | [notes](2027.01.4.md) |
+| 2027.01.4 | 2027-01-01 | 0.4.0 | 0.3.0 | unreleased (CI debug build, main a48858b) | unreleased (debug APK of main a48858b, installed on an Android phone) | 0.1.4 | v1 | [notes](2027.01.4.md) |
