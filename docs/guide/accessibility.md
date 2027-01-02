@@ -15,7 +15,7 @@ problems are bugs.
 - **Page colours** in the apps' reader: **Light**, **Dark** and **Sepia**. Body text in every one
   meets WCAG AAA contrast (at least 7:1), and the apps' own screens meet WCAG AA, checked by
   automated tests.
-- **Dark mode:** the apps offer **System**, **Light** or **Dark** under Appearance. The web
+- **Dark mode:** the apps start dark and offer **Light** or **System** under Appearance. The web
   client follows your system's light or dark setting.
 - **Comics:** fit the page or the width, or view at full size and scroll.
 - **Listen instead:** any book that has audio can be played in the web client and the apps.
@@ -60,8 +60,8 @@ problems are bugs.
 - **A high-contrast dark theme** for the web client that meets WCAG AA, with visible focus
   outlines and a light option ([echobook-web#36](https://github.com/Sepiidae/echobook-web/pull/36)).
 - **Your place on every device** with the EchoBook server: reading and listening progress,
-  bookmarks and highlights ([echobook-server#76](https://github.com/Sepiidae/echobook-server/pull/76),
-  [echobook-clients#37](https://github.com/Sepiidae/echobook-clients/pull/37)).
+  bookmarks and highlights ([echobook-server#76](https://github.com/Sepiidae/echobook-server/pull/76)).
+  The apps are ready for it.
 - **Any book read aloud:** generate an audiobook, with read-along timings, from an EPUB or PDF that
   never had one ([echobook-server#80](https://github.com/Sepiidae/echobook-server/pull/80)).
 

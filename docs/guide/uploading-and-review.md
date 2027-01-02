@@ -91,7 +91,9 @@ files from storage for good.
   ([echobook-server#80](https://github.com/Sepiidae/echobook-server/pull/80)).
 - **Imports** from Audiobookshelf, Calibre, Kavita, Komga, BookLore and Storyteller
   ([echobook-server#82](https://github.com/Sepiidae/echobook-server/pull/82)).
-- **Public-domain catalogs:** search Project Gutenberg, Standard Ebooks and LibriVox and add books
-  straight to a repo ([echobook-server#81](https://github.com/Sepiidae/echobook-server/pull/81)).
+- **A Discover page for public-domain catalogs.** The server can already search Project
+  Gutenberg, Standard Ebooks and LibriVox and add a book straight to a repo, with the catalog's
+  metadata and attribution (through its API, `/api/v1/catalogs`). The web page for it is in
+  progress.
 
 Next: [reading and listening on the web](web-reading-and-listening.md).

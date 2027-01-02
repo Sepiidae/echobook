@@ -51,15 +51,19 @@ Secret Service or the Android Keystore).
 | **Jellyfin** 10.8 or newer | Username and password | Books libraries: ebooks and audiobooks, search | Listening |
 | **Calibre** (calibre's own content server) | None, or the server's username and password | Libraries, books, authors, series, search, read EPUB and CBZ | No, kept on the device |
 | **OPDS catalog**, 1.2 or 2.0 (calibre-web, BookLore, Project Gutenberg, Standard Ebooks and more) | None, or a username and password | Sections, books, search, read, listen | No, kept on the device |
-| **EchoBook** | Username or email and password, with two-factor codes | Sign in, see your libraries, see and sign out your devices | Coming soon |
+| **EchoBook** | Username or email and password, with two-factor codes | Libraries, books, authors, series, search, read, listen, download, bookmarks, your signed-in devices | Once the server supports it (see below) |
 
 - For **calibre-web**, choose **OPDS catalog** and use its `/opds` address.
 - For **Jellyfin** ebooks, your Jellyfin user needs **Allow media downloading**.
 - Nothing in your library server is ever changed, except your progress and bookmarks.
 
-**Coming soon for EchoBook servers:** browsing, search, covers, reading, listening, downloads,
-progress sync and bookmarks, with home shelves ("Continue", "Recently added")
-([echobook-clients#37](https://github.com/Sepiidae/echobook-clients/pull/37)).
+**With an EchoBook server**, **Home** shows "Continue listening", "Continue reading" and
+"Recently added" shelves across your libraries. Each library has cover grids of books, authors
+and series, and search. A book's page has **Listen**, **Read** and **⬇ Download**, its chapters
+and bookmarks, and how far you've got. Progress and bookmarks sync with the EchoBook server as
+soon as it supports them
+([echobook-server#76](https://github.com/Sepiidae/echobook-server/pull/76), coming soon); until
+then the apps keep them on the device and nothing is lost.
 
 ## Reading
 
@@ -104,13 +108,12 @@ Read-along is free, always.
 
 ## Offline
 
-- Books and audiobooks from a server are kept on the device once you've opened them, and play
-  again without a network.
+- Select **⬇ Download** on a book's page to keep it on the device. Downloaded books are listed
+  under **Downloads**, where you can open or remove them.
+- Books and audiobooks from a server are also kept on the device once you've opened them, and
+  play again without a network.
 - Reading and listening progress made offline is kept in a queue and sent when you're back
   online. If two devices disagree, the latest update wins.
-
-A **Downloads** list, and downloading a book before you open it, are coming with
-[echobook-clients#37](https://github.com/Sepiidae/echobook-clients/pull/37).
 
 ## Supporting EchoBook
 
