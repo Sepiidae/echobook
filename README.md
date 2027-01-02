@@ -5,6 +5,8 @@ extracts the metadata and covers, you review and approve them, and the books are
 `repo / author / series / book`. Then read and listen from the web, desktop or phone, with progress
 kept in sync and books available offline.
 
+**Why we build it:** read [the EchoBook Manifesto](MANIFESTO.md). In short, EchoBook gives you a great reading experience, a great listening experience, and the two together, wherever your books come from.
+
 This is the umbrella repository: the plan, architecture decisions and deployment files.
 
 | Repository | What |
