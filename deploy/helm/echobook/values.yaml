@@ -37,6 +37,23 @@ database:
 secretKey:
   existingSecret: ""       # secret with key ECHOBOOK_SECRET_KEY; generated if empty
 
+# DLNA/UPnP media server for TVs, speakers and DLNA apps on the LAN. Off by default. It has no
+# authentication: see the chart README before turning it on. Each repo's owner must also share
+# the repo over DLNA. Needs server.replicas=1.
+dlna:
+  enabled: false
+  # SSDP discovery is multicast on UDP 1900, which doesn't leave the pod network. true runs the
+  # server pod on the node's network (dnsPolicy ClusterFirstWithHostNet), so the API port and the
+  # DLNA port are bound on the node too. Set false only if you attach the pod to the LAN some
+  # other way (e.g. a Multus/macvlan interface via podAnnotations).
+  hostNetwork: true
+  port: 8200               # ECHOBOOK_DLNA_PORT (TCP); SSDP always uses UDP 1900
+  name: ""                 # ECHOBOOK_DLNA_NAME, what devices list; server default "EchoBook"
+  # ECHOBOOK_DLNA_INTERFACES: IPv4 addresses to serve on. Empty: the private address of the
+  # default route (the node's LAN address with hostNetwork).
+  interfaces: []
+  podAnnotations: {}       # added to the server pod only while DLNA is on
+
 # Before `helm upgrade`, run a backup and the schema migration as a hook Job.
 upgradeHook:
   enabled: true
