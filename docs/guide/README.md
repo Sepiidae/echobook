@@ -2,8 +2,9 @@
 
 EchoBook is about getting you to your books in the best way possible, whether you read them, hear
 them, or both at once ([the EchoBook Manifesto](../../MANIFESTO.md)). These pages explain how to
-set it up and use it. They describe what works today. Features that are still in review are marked
-**coming soon**, with a link to follow their progress.
+set it up and use it. They describe what works in the released versions, and say which version
+brought each newer feature. Plans that haven't been released yet are listed under **Planned**,
+with a link to follow their progress where there is one.
 
 ## Set up a server
 
@@ -15,7 +16,7 @@ set it up and use it. They describe what works today. Features that are still in
 
 4. [Uploading and reviewing books](uploading-and-review.md), including fast bulk review.
    [Importing from another library server](importing.md): Audiobookshelf, Calibre, Kavita, Komga,
-   BookLore and Storyteller, with reading progress (**coming soon**), and
+   BookLore and Storyteller, with reading progress, and
    [Importing from Jellyfin](importing-jellyfin.md).
 5. [Sharing and DLNA](sharing-and-dlna.md): share repos with people, and with TVs and speakers.
 6. [Backups, restore and moving databases](backups.md).

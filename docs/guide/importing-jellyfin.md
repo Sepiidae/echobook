@@ -1,8 +1,7 @@
 # Importing from Jellyfin
 
-**Coming soon**: this needs EchoBook server with Jellyfin imports
-([echobook-server#100](https://github.com/Sepiidae/echobook-server/pull/100)). This page is the
-Jellyfin part of the import guide. The general steps (adding a connection, previewing, importing,
+Available since server 0.7.0 and web 0.6.0: Jellyfin is one of the sources on the web client's
+**Import** page. This page is the Jellyfin part of the [import guide](importing.md). The general steps (adding a connection, previewing, importing,
 re-syncing) are the same for every kind of server.
 
 If you keep books and audiobooks in Jellyfin, EchoBook can copy them into one of your repos, along

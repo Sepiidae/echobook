@@ -3,6 +3,7 @@
 EchoBook can read an ebook aloud and add the result to the book as an audiobook: an M4B file with
 chapters, plus the timings that read-along needs. It uses a text-to-speech service that speaks the
 OpenAI speech API. That can be a hosted service you pay for, or one you run yourself for free.
+Available since server 0.6.0 and web 0.6.0.
 
 - **Readers and listeners:** [Create an audiobook](#create-an-audiobook) and
   [Choose your voice](#choose-your-voice).

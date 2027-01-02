@@ -57,9 +57,20 @@ DLNA devices find servers by multicast, which needs the server on your home netw
   [chart's DLNA notes](../../deploy/helm/echobook/README.md#dlna-tvs-speakers-and-dlna-apps)
   first.
 
-## Coming soon and planned
+## Reading apps (OPDS)
 
-- An **OPDS feed**, so ebook reader apps such as KOReader, Thorium and many e-ink readers can
-  browse and download from EchoBook
-  ([echobook#9](https://github.com/Sepiidae/echobook/issues/9)).
-- Read-only WebDAV, and the desktop app sharing its downloads over DLNA, are planned.
+Since server 0.5.0 and web 0.5.0, EchoBook has an **OPDS catalog** (OPDS 1.2 and 2.0), so ebook
+reader apps such as KOReader, Thorium and many e-ink readers can browse and download your books.
+- **Turn it on (administrators):** it is off by default. Open **Admin → Reading apps (OPDS)** in
+  the web client's settings menu and switch it on.
+- **Connect an app:** open **Account → Reading apps (OPDS)**. It shows the catalog's addresses
+  (OPDS 1.2 and OPDS 2.0) with copy buttons, and short setup steps for KOReader, Thorium, Panels
+  and Moon+ Reader.
+- **App passwords:** reading apps sign in with your username and an **app password**, never your
+  EchoBook password. Create one on the same page; it is shown only once. Revoke it there to sign
+  that app out. App passwords only open the catalog and its downloads, and changing your password
+  revokes them all.
+
+## Planned
+
+- Read-only WebDAV, and the desktop app sharing its downloads over DLNA.
