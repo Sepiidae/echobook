@@ -1,0 +1,18 @@
+/* Teal like the apps, with text colours that meet WCAG AA (4.5:1) in both schemes. */
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #00695c;          /* white on it: 6.5:1 */
+  --md-primary-fg-color--dark: #004d40;
+  --md-accent-fg-color: #00695c;
+  --md-typeset-a-color: #00695c;           /* on white: 6.5:1 */
+}
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #00574b;
+  --md-primary-fg-color--dark: #00463c;
+  --md-accent-fg-color: #4db6ac;
+  --md-typeset-a-color: #4db6ac;           /* on the dark background: > 7:1 */
+}
+/* No sideways scrolling of the page: wide tables and code scroll inside their own box. */
+.md-typeset table:not([class]) { display: block; max-width: 100%; overflow-x: auto; }
+.md-typeset pre > code { overflow-x: auto; }
+.md-content { overflow-wrap: anywhere; }
+:focus-visible { outline: 3px solid var(--md-accent-fg-color); outline-offset: 2px; }

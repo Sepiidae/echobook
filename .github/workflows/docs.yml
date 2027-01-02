@@ -1,0 +1,74 @@
+name: Documentation
+
+# Builds the documentation site (MkDocs Material, scripts/build-docs.py) and publishes it to the
+# root of the gh-pages branch, https://sepiidae.github.io/echobook, which ALSO serves the Helm
+# chart repository (chart-releaser's index.yaml). This workflow never touches index.yaml: it
+# replaces every other file, and fails if index.yaml is missing or would change. The Release chart
+# workflow only rewrites index.yaml. Both share the `gh-pages` concurrency group so they never push
+# at the same time. Pull requests get a strict build (broken links fail) from the CI workflow.
+#
+# Runs: on pushes to main that touch the docs, by hand, when a component repository sends a
+# `component-release` repository_dispatch (needs a token with access here; see docs/contributing.md),
+# or when called from another workflow.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "MANIFESTO.md"
+      - "mkdocs.yml"
+      - "requirements-docs.txt"
+      - "scripts/build-docs.py"
+      - "deploy/helm/echobook/README.md"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch:
+  repository_dispatch:
+    types: [component-release]
+  workflow_call:
+
+permissions:
+  contents: write # pushes to gh-pages
+
+concurrency:
+  group: gh-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: pip install -r requirements-docs.txt
+      - name: Build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/build-docs.py
+          mkdocs build --strict
+      - name: Publish next to the Helm repository
+        run: |
+          set -euo pipefail
+          git fetch origin gh-pages
+          git worktree add "$RUNNER_TEMP/pages" origin/gh-pages --detach
+          cd "$RUNNER_TEMP/pages"
+          [ -f index.yaml ] || { echo "::error::gh-pages has no index.yaml; refusing to publish"; exit 1; }
+          before=$(sha256sum index.yaml)
+          # Replace the docs; keep the chart index, packages and git data.
+          rsync -a --delete --exclude=/.git --exclude=/index.yaml --exclude='*.tgz' --exclude=/CNAME "$GITHUB_WORKSPACE/site/" ./
+          touch .nojekyll
+          [ "$before" = "$(sha256sum index.yaml)" ] || { echo "::error::index.yaml changed"; exit 1; }
+          git add -A
+          if git diff --cached --quiet; then echo "no documentation changes"; exit 0; fi
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git commit -m "Documentation for ${GITHUB_SHA::7}"
+          git push origin HEAD:gh-pages
