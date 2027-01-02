@@ -245,6 +245,18 @@ scraping), caches and rate-limits, honours robots.txt and terms, and keeps attri
 recordings are paired with the matching Gutenberg text for read-along. The admin can turn each
 catalog off (#18).
 
+### 2.13 Scans to ebooks (OCR)
+
+Users upload page images (PNG, TIFF, JPEG), scanned PDFs, a zip or a folder. Pages are sorted by
+file name ascending by default. Metadata is found as in a normal import (§2.4). A queue job then:
+runs OCR through an **external program** (Tesseract by default, called as a subprocess, never
+linked; ADR 0007) → drops blank pages and flags duplicate pages → asks the admin-configured
+**decision model** whether each page starts a new chapter → asks an **LLM** for the chapter
+name or number (a free string; not every book has numbers) → builds a reflowable EPUB with
+chapters, with the cover and chapter art extracted from the scans → builds a **PDF of all the
+page photos**, compressed to a sane size, kept with every EPUB generated. The result goes to the
+normal review queue, and can be read, read aloud (§2.10) and read along (§2.9) (#36).
+
 ## 3. Web client (`echobook-web`)
 
 - **Python, [NiceGUI](https://nicegui.io/)** (FastAPI + Vue/Quasar, a **Material Design**
@@ -392,6 +404,7 @@ for home users. Docker and Helm keep them separate.
 | M12 | Read-along | server, web, clients | Sync maps (overlays, generated, aligned, chapter), follow-along in readers (#12) |
 | M13 | Public-domain catalogs | server, web | Gutenberg, Standard Ebooks, Feedbooks, ManyBooks, LibriVox; Discover page (#18) |
 | M14 | Other servers in the apps | clients | LibrarySource; OPDS, then Audiobookshelf, Kavita, Komga, Calibre, Jellyfin (#19) |
+| M15 | Scans to ebooks | server, web | External OCR, blank/duplicate pages, chapter detection, EPUB + page PDF (#36) |
 
 **Spike first (before M6):** egui on Android and iOS (an iOS winit shell) with background audio
 playback, and EPUB rendering quality in egui. If the EPUB renderer isn't good enough, the fallback is a minimal
@@ -409,3 +422,4 @@ system WebView used only for the reader view (ADR needed).
    (§2.11), both on the shared job queue (§2.8).
 7. Added: imports from **Calibre, Kavita, BookLore, Komga, Storyteller** (§2.11), **public-domain
    catalogs** (§2.12), and the native apps connecting to **other library servers** (§4).
+8. Added: **scans to ebooks** with an external (not linked) OCR program (§2.13, ADR 0007).
