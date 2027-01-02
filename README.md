@@ -15,6 +15,7 @@ This is the umbrella repository: the plan, architecture decisions and deployment
 | [echobook-web](https://github.com/Sepiidae/echobook-web) | Web client (Python, NiceGUI, Material). The only client that writes |
 | [echobook-clients](https://github.com/Sepiidae/echobook-clients) | Desktop and mobile apps (Rust, egui, Material 3). Read-only, with offline cache |
 
+- **User guide:** [docs/guide/](docs/guide/README.md): install, set up, upload, read, listen, read along, share and back up.
 - **Plan:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - **Decisions:** [docs/adr/](docs/adr/)
 
@@ -32,7 +33,7 @@ helm install echobook echobook/echobook
 helm install echobook deploy/helm/echobook
 ```
 
-MSI, deb, rpm and macOS packages are attached to each server and web release (milestone M5).
+The server also ships as deb, rpm and MSI packages. See [Installing EchoBook](docs/guide/installing.md) for every option.
 
 ## License
 
