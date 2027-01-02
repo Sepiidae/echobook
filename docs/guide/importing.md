@@ -90,8 +90,8 @@ error if there was one, the saved credentials (as badges) and the progress of a 
   (they belong to the old address), so you are asked to enter them again. Moving the connection to
   another library starts its import records afresh.
 - **Delete** forgets the connection. The books it imported stay in the library.
-- **Records** (open the connection) lists what became of each of the source's books: *In
-  progress*, *Imported*, *Already here*, *Rejected* or *Failed*, with the reason. Filter by status,
+- **Records** (open the connection) lists what became of each of the source's books: *Queued or
+  in Review*, *Imported*, *Already here*, *Rejected* or *Failed*, with the reason. Filter by status,
   open an imported book, or open its review item.
 
 Only one import per connection runs at a time: Sync now, Full re-sync and Delete wait until the
