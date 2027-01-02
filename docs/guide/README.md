@@ -23,6 +23,8 @@ set it up and use it. They describe what works today. Features that are still in
 8. [The desktop and Android apps](apps.md), and connecting them to Audiobookshelf, OPDS, Kavita,
    Komga, Calibre and Jellyfin. **You don't need the EchoBook server to use them.**
 9. [Accessibility](accessibility.md): what helps today, and what is planned.
+10. [Making audiobooks with text-to-speech](audiobooks.md): turn an EPUB or PDF into an audiobook
+    with read-along, and (for administrators) set up the speech services it uses.
 
 ## The parts of EchoBook
 
