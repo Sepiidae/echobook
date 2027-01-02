@@ -89,6 +89,9 @@ files from storage for good.
 - **Audiobooks made from ebooks:** turn an EPUB or PDF into an M4B audiobook with chapters, using
   a text-to-speech service you choose
   ([echobook-server#80](https://github.com/Sepiidae/echobook-server/pull/80)).
+- **Ebooks from scans (OCR):** upload page images, a zip, a folder or a scanned PDF and get a
+  reflowable EPUB with chapters, plus a compressed PDF of the page photos
+  ([echobook#36](https://github.com/Sepiidae/echobook/issues/36)).
 - **Imports** from Audiobookshelf, Calibre, Kavita, Komga, BookLore and Storyteller
   ([echobook-server#82](https://github.com/Sepiidae/echobook-server/pull/82)).
 - **A Discover page for public-domain catalogs.** The server can already search Project
