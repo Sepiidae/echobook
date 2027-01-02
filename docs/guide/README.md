@@ -15,7 +15,8 @@ set it up and use it. They describe what works today. Features that are still in
 
 4. [Uploading and reviewing books](uploading-and-review.md), including fast bulk review.
    [Importing from another library server](importing.md): Audiobookshelf, Calibre, Kavita, Komga,
-   BookLore and Storyteller, with reading progress (**coming soon**).
+   BookLore and Storyteller, with reading progress (**coming soon**), and
+   [Importing from Jellyfin](importing-jellyfin.md).
 5. [Sharing and DLNA](sharing-and-dlna.md): share repos with people, and with TVs and speakers.
 6. [Backups, restore and moving databases](backups.md).
 

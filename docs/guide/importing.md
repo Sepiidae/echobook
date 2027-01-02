@@ -13,8 +13,8 @@ and, where the source has it, your reading and listening progress.
   automatically.
 - Run the import again later and only what changed on the source comes over.
 
-Importing from Jellyfin is coming soon, with its own page
-([Sepiidae/echobook#47](https://github.com/Sepiidae/echobook/issues/47)).
+Importing from Jellyfin (coming soon) has its own page:
+[Importing from Jellyfin](importing-jellyfin.md).
 
 ## What you need
 
