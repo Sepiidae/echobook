@@ -32,6 +32,17 @@ jobs:
           if helm template t deploy/helm/echobook --set server.replicas=2 >/dev/null 2>&1; then
             echo "::error::chart must refuse multiple replicas on SQLite"; exit 1
           fi
+          # DLNA: off by default; on, it runs on the host network and refuses extra replicas.
+          if helm template t deploy/helm/echobook | grep -qE "hostNetwork|ECHOBOOK_DLNA"; then
+            echo "::error::DLNA must be off by default"; exit 1
+          fi
+          out=$(helm template t deploy/helm/echobook --set dlna.enabled=true --set 'dlna.interfaces={192.168.1.10}')
+          grep -q "hostNetwork: true" <<<"$out" && grep -q "dnsPolicy: ClusterFirstWithHostNet" <<<"$out" \
+            || { echo "::error::dlna.enabled must default to hostNetwork"; exit 1; }
+          if helm template t deploy/helm/echobook --set dlna.enabled=true --set server.replicas=2 \
+            --set database.url=postgresql+asyncpg://e@db/e >/dev/null 2>&1; then
+            echo "::error::chart must refuse multiple replicas with DLNA on"; exit 1
+          fi
 
   compose:
     name: Docker Compose file

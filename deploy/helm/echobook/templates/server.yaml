@@ -2,6 +2,11 @@
 {{- if and (gt (int .Values.server.replicas) 1) (not (or .Values.database.url .Values.database.existingSecret)) }}
 {{- fail "server.replicas > 1 needs an external database (database.url or database.existingSecret); SQLite supports one replica" }}
 {{- end }}
+{{- $dlna := .Values.dlna.enabled }}
+{{- $hostNet := and $dlna .Values.dlna.hostNetwork }}
+{{- if and $dlna (gt (int .Values.server.replicas) 1) }}
+{{- fail "dlna.enabled needs server.replicas=1: every replica would announce itself as a separate DLNA server" }}
+{{- end }}
 {{- if .Values.server.persistence.enabled }}
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -28,7 +33,7 @@ metadata:
     app.kubernetes.io/component: server
 spec:
   replicas: {{ .Values.server.replicas }}
-  {{- if not (or .Values.database.url .Values.database.existingSecret) }}
+  {{- if or $hostNet (not (or .Values.database.url .Values.database.existingSecret)) }}
   strategy: { type: Recreate }
   {{- end }}
   selector:
@@ -37,7 +42,17 @@ spec:
     metadata:
       labels: {{- include "echobook.labels" . | nindent 8 }}
         app.kubernetes.io/component: server
+      {{- if $dlna }}
+      {{- with .Values.dlna.podAnnotations }}
+      annotations: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- end }}
     spec:
+      {{- if $hostNet }}
+      # DLNA discovery is SSDP multicast (UDP 1900), which doesn't cross the pod network.
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      {{- end }}
       # Service-link env vars (ECHOBOOK_WEB_PORT=tcp://...) collide with our settings.
       enableServiceLinks: false
       securityContext: { runAsNonRoot: true, runAsUser: 10001, fsGroup: 10001 }
@@ -47,7 +62,28 @@ spec:
           imagePullPolicy: {{ .Values.server.image.pullPolicy }}
           args: ["serve", "--port", "{{ .Values.server.port }}"]
           env: {{- include "echobook.serverEnv" . | nindent 12 }}
+            {{- if $dlna }}
+            - name: ECHOBOOK_DLNA_ENABLED
+              value: "true"
+            - name: ECHOBOOK_DLNA_PORT
+              value: {{ .Values.dlna.port | quote }}
+            {{- with .Values.dlna.name }}
+            - name: ECHOBOOK_DLNA_NAME
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.dlna.interfaces }}
+            - name: ECHOBOOK_DLNA_INTERFACES
+              value: {{ toJson . | quote }}
+            {{- end }}
+            {{- end }}
+          {{- if $dlna }}
+          ports:
+            - { name: http, containerPort: {{ .Values.server.port }} }
+            - { name: dlna, containerPort: {{ .Values.dlna.port }}, protocol: TCP }
+            - { name: ssdp, containerPort: 1900, protocol: UDP }
+          {{- else }}
           ports: [{ name: http, containerPort: {{ .Values.server.port }} }]
+          {{- end }}
           # /readyz also checks the database and that the schema is at head (server 0.2.2+).
           readinessProbe: { httpGet: { path: /readyz, port: http } }
           livenessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 20 }
