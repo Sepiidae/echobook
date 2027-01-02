@@ -14,6 +14,11 @@ permissions:
   issues: read # scripts/release-notes.py reads closed and open issues
   pull-requests: read # ... and the merged PRs
 
+# Shares a group with the Documentation workflow: both push to gh-pages.
+concurrency:
+  group: gh-pages
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-latest

@@ -1,0 +1,3 @@
+# Documentation site build (MIT licensed). Used only as separate build tools, never shipped.
+mkdocs==1.6.1
+mkdocs-material==9.5.50
