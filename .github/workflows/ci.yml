@@ -16,6 +16,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: azure/setup-helm@v4
       - run: helm lint deploy/helm/echobook
+      - name: Release notes script works (AGENTS.md, Releases)
+        run: |
+          printf -- '- Thanks @someone (#1)\n' > "$RUNNER_TEMP/notes.md"
+          python3 scripts/release-notes.py --from-file "$RUNNER_TEMP/notes.md" | grep -qF '`@someone`'
+          python3 -c "import json; json.load(open('.github/release-notes.json'))"
+          python3 scripts/platform-release.py --help > /dev/null
+          # Every platform release in the table has its combined notes.
+          for f in $(grep -oE '\]\([0-9.]+\.md\)' docs/releases/COMPATIBILITY.md | tr -d '[]()'); do
+            [ -f "docs/releases/$f" ] || { echo "::error::docs/releases/$f is missing"; exit 1; }
+          done
       - name: Render default, ingress and external-database variants
         run: |
           helm template t deploy/helm/echobook > /dev/null
